@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDH Prescription System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-deep: #0A2A6E;
+    --blue-mid: #1A4DAF;
+    --blue-bright: #2E73FF;
+    --blue-light: #D6E4FF;
+    --blue-pale: #EBF2FF;
+    --white: #FFFFFF;
+    --gray-50: #F8FAFC;
+    --gray-100: #F0F4F8;
+    --gray-200: #E2E8F0;
+    --gray-400: #94A3B8;
+    --gray-600: #475569;
+    --gray-800: #1E293B;
+    --green: #10B981;
+    --red: #EF4444;
+    --amber: #F59E0B;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 16px rgba(10,42,110,0.10);
+    --shadow-lg: 0 8px 32px rgba(10,42,110,0.14);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-mid) 60%, var(--blue-bright) 100%);
+    color: #fff;
+    padding: 28px 20px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    pointer-events: none;
+  }
+  .site-header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    pointer-events: none;
+  }
+  .logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px; height: 80px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    margin-bottom: 12px;
+    backdrop-filter: blur(4px);
+  }
+  .logo-wrap svg { width: 44px; height: 44px; }
+  .hospital-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .hospital-contact {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.80);
+    letter-spacing: 0.03em;
+    margin-bottom: 10px;
+  }
+  .hospital-quote {
+    font-style: italic;
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.70);
+    max-width: 540px;
+    margin: 0 auto 10px;
+    line-height: 1.5;
+  }
+  .header-date {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.30);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 0.80rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+    color: rgba(255,255,255,0.90);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 16px 60px;
+  }
+
+  /* ── SECTION CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card-header {
+    background: linear-gradient(90deg, var(--blue-deep), var(--blue-mid));
+    padding: 13px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-header svg { width: 18px; height: 18px; color: #fff; flex-shrink: 0; }
+  .card-header h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .card-body { padding: 20px; }
+
+  /* ── FORM GRID ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .form-grid.cols-3 { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--blue-deep);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  input, select, textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    color: var(--gray-800);
+    background: var(--gray-50);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    outline: none;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--blue-bright);
+    box-shadow: 0 0 0 3px rgba(46,115,255,0.12);
+    background: #fff;
+  }
+  input.readonly-field {
+    background: var(--blue-pale);
+    color: var(--blue-mid);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.80rem;
+    cursor: default;
+  }
+  textarea { resize: vertical; min-height: 72px; }
+  select { cursor: pointer; }
+
+  /* ── MEDICINE ROWS ── */
+  .medicine-list { display: flex; flex-direction: column; gap: 12px; }
+  .medicine-row {
+    background: var(--blue-pale);
+    border: 1.5px solid var(--blue-light);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    position: relative;
+  }
+  .medicine-row .med-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .medicine-row .med-instructions { margin-top: 10px; }
+  .remove-med {
+    position: absolute;
+    top: 10px; right: 12px;
+    background: none;
+    border: none;
+    color: var(--red);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    opacity: 0.7;
+    transition: opacity 0.15s;
+  }
+  .remove-med:hover { opacity: 1; }
+  .add-med-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    background: var(--blue-pale);
+    color: var(--blue-mid);
+    border: 1.5px dashed var(--blue-bright);
+    border-radius: var(--radius-sm);
+    padding: 9px 18px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .add-med-btn:hover { background: var(--blue-light); }
+
+  /* ── ACTION BUTTONS ── */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 24px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.12s, box-shadow 0.12s;
+    letter-spacing: 0.02em;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: linear-gradient(135deg, var(--blue-mid), var(--blue-bright)); color: #fff; box-shadow: var(--shadow-md); }
+  .btn-success { background: linear-gradient(135deg, #059669, var(--green)); color: #fff; box-shadow: var(--shadow-md); }
+  .btn-warning { background: linear-gradient(135deg, #D97706, var(--amber)); color: #fff; box-shadow: var(--shadow-md); }
+  .btn-outline { background: #fff; color: var(--blue-mid); border: 1.5px solid var(--blue-bright); }
+
+  /* ── SAVED RECORDS TABLE ── */
+  .records-section { margin-top: 32px; }
+  .records-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--blue-deep);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .records-table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow-md); }
+  .records-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 0.82rem;
+  }
+  .records-table th {
+    background: var(--blue-deep);
+    color: #fff;
+    padding: 11px 14px;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .records-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-100);
+    color: var(--gray-800);
+    vertical-align: middle;
+  }
+  .records-table tr:last-child td { border-bottom: none; }
+  .records-table tr:hover td { background: var(--blue-pale); }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.70rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .badge-blue { background: var(--blue-light); color: var(--blue-mid); }
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--gray-400);
+    font-size: 0.88rem;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 28px; right: 24px;
+    background: var(--blue-deep);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    font-size: 0.85rem;
+    font-weight: 500;
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.4,0,.2,1);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: #059669; }
+  .toast.error { background: var(--red); }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.80rem;
+    color: var(--gray-400);
+    border-top: 1px solid var(--gray-200);
+    background: #fff;
+  }
+  .site-footer a { color: var(--blue-mid); font-weight: 600; text-decoration: none; }
+  .site-footer a:hover { text-decoration: underline; }
+
+  /* ── PRINT MODAL OVERLAY ── */
+  .print-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,42,110,0.55);
+    z-index: 10000;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .print-overlay.open { display: flex; }
+  .print-modal {
+    background: #fff;
+    border-radius: var(--radius);
+    max-width: 760px;
+    width: 100%;
+    margin: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+  .print-modal-top {
+    background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .print-modal-top h3 { color: #fff; font-size: 0.95rem; font-weight: 600; }
+  .close-print {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .print-btn-bar {
+    padding: 16px 20px;
+    background: var(--blue-pale);
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--blue-light);
+  }
+
+  /* ── PRESCRIPTION PREVIEW ── */
+  #rx-preview {
+    padding: 32px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    color: #1a1a2e;
+    line-height: 1.6;
+  }
+  .rx-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-bottom: 3px solid var(--blue-deep);
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+  .rx-logo {
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, var(--blue-deep), var(--blue-bright));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .rx-logo svg { width: 32px; height: 32px; color: #fff; }
+  .rx-hospital-info h1 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--blue-deep); }
+  .rx-hospital-info p { font-size: 0.75rem; color: var(--gray-600); }
+  .rx-meta {
+    display: flex;
+    justify-content: space-between;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .rx-meta span { color: var(--gray-600); }
+  .rx-meta strong { color: var(--blue-deep); }
+  .rx-section { margin-bottom: 14px; }
+  .rx-section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--blue-mid);
+    border-left: 3px solid var(--blue-bright);
+    padding-left: 8px;
+    margin-bottom: 8px;
+  }
+  .rx-patient-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px 16px;
+    font-size: 0.80rem;
+  }
+  .rx-patient-item { display: flex; flex-direction: column; }
+  .rx-patient-item .lbl { font-size: 0.68rem; text-transform: uppercase; color: var(--gray-400); letter-spacing: 0.06em; }
+  .rx-patient-item .val { font-weight: 600; color: var(--gray-800); }
+  .rx-meds-table { width: 100%; border-collapse: collapse; font-size: 0.80rem; margin-top: 6px; }
+  .rx-meds-table th {
+    background: var(--blue-deep); color: #fff;
+    padding: 7px 10px; text-align: left;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .rx-meds-table td { padding: 7px 10px; border-bottom: 1px solid var(--gray-200); }
+  .rx-meds-table tr:nth-child(even) td { background: var(--gray-50); }
+  .rx-symbol {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--blue-deep);
+    font-family: 'Playfair Display', serif;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .rx-sig-area {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--gray-200);
+  }
+  .rx-sig-box { text-align: center; }
+  .rx-sig-line { width: 160px; border-top: 1.5px solid var(--gray-800); margin: 0 auto 4px; padding-top: 8px; }
+  .rx-sig-label { font-size: 0.72rem; color: var(--gray-600); }
+  .rx-footer-note {
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: var(--blue-pale);
+    border-radius: 6px;
+    font-size: 0.72rem;
+    color: var(--gray-600);
+    text-align: center;
+  }
+
+  /* ── PRINT STYLES ── */
+  @media print {
+    body > *:not(.print-overlay) { display: none !important; }
+    .print-overlay { display: flex !important; position: static !important; background: none !important; padding: 0 !important; }
+    .print-modal { box-shadow: none !important; border-radius: 0 !important; max-width: 100% !important; }
+    .print-modal-top, .print-btn-bar, .close-print { display: none !important; }
+    #rx-preview { padding: 0 !important; }
+    @page { size: A4; margin: 18mm 16mm; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .medicine-row .med-grid { grid-template-columns: 1fr 1fr; }
+    .rx-patient-grid { grid-template-columns: repeat(2, 1fr); }
+    .actions { flex-direction: column; align-items: stretch; }
+    .btn { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo-wrap">
+    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 4C18 4 15 7 15 11c0 2.5 1.2 4.7 3 6.1V34a4 4 0 0 0 8 0V17.1C27.8 15.7 29 13.5 29 11c0-4-3-7-7-7z" fill="rgba(255,255,255,0.9)"/>
+      <circle cx="22" cy="11" r="4" fill="rgba(255,255,255,0.4)"/>
+      <path d="M9 20h5v14H9z" rx="2" fill="rgba(255,255,255,0.5)"/>
+      <path d="M30 20h5v14h-5z" rx="2" fill="rgba(255,255,255,0.5)"/>
+    </svg>
+  </div>
+  <div class="hospital-name">Kathmandu Dental Hospital</div>
+  <div class="hospital-contact">📍 Machhapokhari Chowk, Kathmandu, Nepal &nbsp;|&nbsp; 📞 9842371621 &nbsp;|&nbsp; ✉ info@kathmandudentalhosp.com.np</div>
+  <div class="hospital-quote">"Committed to our patients, Proud of our team."</div>
+  <div class="header-date" id="todayDate"></div>
+</header>
+
+<!-- MAIN -->
+<main class="main-wrap">
+
+  <!-- PATIENT INFORMATION -->
+  <div class="card">
+    <div class="card-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <h2>Patient Information</h2>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="patientId">Patient ID</label>
+          <input type="text" id="patientId" class="readonly-field" readonly placeholder="Auto-generated">
+        </div>
+        <div class="form-group">
+          <label for="patientName">Patient Name *</label>
+          <input type="text" id="patientName" placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label for="patientAge">Age *</label>
+          <input type="number" id="patientAge" placeholder="Years" min="1" max="120">
+        </div>
+        <div class="form-group">
+          <label for="patientGender">Gender</label>
+          <select id="patientGender">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="patientPhone">Phone Number</label>
+          <input type="tel" id="patientPhone" placeholder="98XXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label for="patientAddress">Address</label>
+          <input type="text" id="patientAddress" placeholder="City / District">
+        </div>
+        <div class="form-group full">
+          <label for="medHistory">Medical History</label>
+          <textarea id="medHistory" placeholder="Diabetes, hypertension, previous surgeries…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label for="allergies">Allergies</label>
+          <input type="text" id="allergies" placeholder="Penicillin, Aspirin, Latex…">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCTOR INFORMATION -->
+  <div class="card">
+    <div class="card-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8l-2 4h12l-2-4z"/></svg>
+      <h2>Doctor Information</h2>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="doctorName">Doctor Name *</label>
+          <input type="text" id="doctorName" placeholder="Dr. Full Name">
+        </div>
+        <div class="form-group">
+          <label for="doctorDept">Department</label>
+          <select id="doctorDept">
+            <option value="">Select Department</option>
+            <option>General Dentistry</option>
+            <option>Orthodontics</option>
+            <option>Oral Surgery</option>
+            <option>Periodontics</option>
+            <option>Endodontics</option>
+            <option>Pedodontics</option>
+            <option>Prosthodontics</option>
+            <option>Oral Medicine</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="doctorReg">Registration No.</label>
+          <input type="text" id="doctorReg" placeholder="NMC-XXXXX">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TREATMENT & DIAGNOSIS -->
+  <div class="card">
+    <div class="card-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <h2>Treatment &amp; Diagnosis</h2>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="chiefComplaint">Chief Complaint *</label>
+          <textarea id="chiefComplaint" placeholder="Patient's main complaint…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label for="diagnosis">Diagnosis *</label>
+          <textarea id="diagnosis" placeholder="Clinical diagnosis…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label for="treatmentPerformed">Treatment Performed</label>
+          <textarea id="treatmentPerformed" placeholder="Procedures carried out today…"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="beforeNotes">Before Treatment Notes</label>
+          <textarea id="beforeNotes" placeholder="Pre-treatment observations…"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="afterNotes">After Treatment Notes</label>
+          <textarea id="afterNotes" placeholder="Post-treatment condition…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label for="recoveryInstructions">Recovery Instructions</label>
+          <textarea id="recoveryInstructions" placeholder="Post-care instructions for the patient…"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESCRIPTION -->
+  <div class="card">
+    <div class="card-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      <h2>Prescription</h2>
+    </div>
+    <div class="card-body">
+      <div class="medicine-list" id="medicineList"></div>
+      <button class="add-med-btn" onclick="addMedicine()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Medicine
+      </button>
+    </div>
+  </div>
+
+  <!-- FOLLOW-UP -->
+  <div class="card">
+    <div class="card-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <h2>Follow-Up</h2>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="nextAppointment">Next Appointment Date</label>
+          <input type="date" id="nextAppointment">
+        </div>
+        <div class="form-group">
+          <label for="followUpNotes">Follow-up Notes</label>
+          <textarea id="followUpNotes" placeholder="Notes for next visit…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label for="specialInstructions">Special Instructions</label>
+          <textarea id="specialInstructions" placeholder="Diet, activity restrictions, emergency contact…"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="actions">
+    <button class="btn btn-outline" onclick="resetForm()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.9"/></svg>
+      Clear Form
+    </button>
+    <button class="btn btn-warning" onclick="saveRecord()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Save Record
+    </button>
+    <button class="btn btn-primary" onclick="generatePrescription()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+      Generate Prescription
+    </button>
+  </div>
+
+  <!-- SAVED RECORDS -->
+  <div class="records-section">
+    <h3>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue-mid)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Saved Records
+    </h3>
+    <div class="records-table-wrap">
+      <table class="records-table">
+        <thead>
+          <tr>
+            <th>Rx No.</th>
+            <th>Patient ID</th>
+            <th>Patient Name</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Diagnosis</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody">
+          <tr><td colspan="7" class="empty-state">No records saved yet. Fill the form and click "Save Record".</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- PRINT MODAL -->
+<div class="print-overlay" id="printOverlay">
+  <div class="print-modal">
+    <div class="print-modal-top">
+      <h3>📋 Prescription Preview</h3>
+      <button class="close-print" onclick="closePrint()" title="Close">✕</button>
+    </div>
+    <div class="print-btn-bar">
+      <button class="btn btn-primary" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print Prescription
+      </button>
+      <button class="btn btn-outline" onclick="closePrint()">Close</button>
+    </div>
+    <div id="rx-preview"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  &copy; <span id="footerYear"></span> Kathmandu Dental Hospital &nbsp;|&nbsp; Made by <a href="https://msr-portfolio.vercel.app/" target="_blank" rel="noopener">MSR</a>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── INIT ──
+  let records = JSON.parse(localStorage.getItem('kdh_records') || '[]');
+  let editingIndex = null;
+  let medCount = 0;
+
+  function init() {
+    const now = new Date();
+    document.getElementById('todayDate').textContent = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    document.getElementById('footerYear').textContent = now.getFullYear();
+    document.getElementById('patientId').value = generatePatientId();
+    addMedicine();
+    renderRecords();
+  }
+
+  function generatePatientId() {
+    return 'KDH-' + Date.now().toString().slice(-6);
+  }
+
+  function generateRxNo() {
+    return 'RX-' + new Date().getFullYear() + '-' + Math.floor(10000 + Math.random() * 90000);
+  }
+
+  // ── MEDICINE ──
+  function addMedicine() {
+    medCount++;
+    const idx = medCount;
+    const list = document.getElementById('medicineList');
+    const div = document.createElement('div');
+    div.className = 'medicine-row';
+    div.id = 'med-' + idx;
+    div.innerHTML = `
+      <button class="remove-med" onclick="removeMed(${idx})" title="Remove">✕</button>
+      <div class="med-grid">
+        <div class="form-group">
+          <label>Medicine Name</label>
+          <input type="text" id="medName-${idx}" placeholder="e.g. Amoxicillin 500mg">
+        </div>
+        <div class="form-group">
+          <label>Dosage</label>
+          <input type="text" id="medDose-${idx}" placeholder="e.g. 1 tablet">
+        </div>
+        <div class="form-group">
+          <label>Frequency</label>
+          <select id="medFreq-${idx}">
+            <option value="">Select</option>
+            <option>Once daily</option>
+            <option>Twice daily</option>
+            <option>Three times daily</option>
+            <option>Four times daily</option>
+            <option>Every 8 hours</option>
+            <option>Every 6 hours</option>
+            <option>As needed (SOS)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Duration</label>
+          <input type="text" id="medDur-${idx}" placeholder="e.g. 5 days">
+        </div>
+      </div>
+      <div class="form-group med-instructions">
+        <label>Instructions</label>
+        <input type="text" id="medInst-${idx}" placeholder="After meals, with water, avoid alcohol…">
+      </div>
+    `;
+    list.appendChild(div);
+  }
+
+  function removeMed(idx) {
+    const el = document.getElementById('med-' + idx);
+    if (el) el.remove();
+  }
+
+  function getMedicines() {
+    const meds = [];
+    document.querySelectorAll('.medicine-row').forEach(row => {
+      const id = row.id.replace('med-', '');
+      const name = (document.getElementById('medName-' + id) || {}).value || '';
+      if (!name.trim()) return;
+      meds.push({
+        name,
+        dose:  (document.getElementById('medDose-' + id) || {}).value || '',
+        freq:  (document.getElementById('medFreq-' + id) || {}).value || '',
+        dur:   (document.getElementById('medDur-' + id) || {}).value || '',
+        inst:  (document.getElementById('medInst-' + id) || {}).value || '',
+      });
+    });
+    return meds;
+  }
+
+  // ── COLLECT FORM DATA ──
+  function getFormData() {
+    return {
+      rxNo: generateRxNo(),
+      date: new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }),
+      patientId: v('patientId'),
+      patientName: v('patientName'),
+      age: v('patientAge'),
+      gender: v('patientGender'),
+      phone: v('patientPhone'),
+      address: v('patientAddress'),
+      medHistory: v('medHistory'),
+      allergies: v('allergies'),
+      doctorName: v('doctorName'),
+      doctorDept: v('doctorDept'),
+      doctorReg: v('doctorReg'),
+      chiefComplaint: v('chiefComplaint'),
+      diagnosis: v('diagnosis'),
+      treatmentPerformed: v('treatmentPerformed'),
+      beforeNotes: v('beforeNotes'),
+      afterNotes: v('afterNotes'),
+      recoveryInstructions: v('recoveryInstructions'),
+      medicines: getMedicines(),
+      nextAppointment: v('nextAppointment'),
+      followUpNotes: v('followUpNotes'),
+      specialInstructions: v('specialInstructions'),
+    };
+  }
+
+  function v(id) { return (document.getElementById(id) || {}).value || ''; }
+
+  // ── VALIDATION ──
+  function validate(data) {
+    if (!data.patientName.trim()) return 'Patient name is required.';
+    if (!data.patientAge) return 'Patient age is required.';
+    if (!data.doctorName.trim()) return 'Doctor name is required.';
+    if (!data.chiefComplaint.trim()) return 'Chief complaint is required.';
+    if (!data.diagnosis.trim()) return 'Diagnosis is required.';
+    return null;
+  }
+
+  // ── SAVE ──
+  function saveRecord() {
+    const data = getFormData();
+    const err = validate(data);
+    if (err) { showToast(err, 'error'); return; }
+    if (editingIndex !== null) {
+      records[editingIndex] = data;
+      editingIndex = null;
+    } else {
+      records.push(data);
+    }
+    localStorage.setItem('kdh_records', JSON.stringify(records));
+    renderRecords();
+    showToast('Record saved successfully!', 'success');
+  }
+
+  // ── EDIT ──
+  function editRecord(idx) {
+    const d = records[idx];
+    editingIndex = idx;
+    setV('patientId', d.patientId);
+    setV('patientName', d.patientName);
+    setV('patientAge', d.age);
+    setV('patientGender', d.gender);
+    setV('patientPhone', d.phone);
+    setV('patientAddress', d.address);
+    setV('medHistory', d.medHistory);
+    setV('allergies', d.allergies);
+    setV('doctorName', d.doctorName);
+    setV('doctorDept', d.doctorDept);
+    setV('doctorReg', d.doctorReg);
+    setV('chiefComplaint', d.chiefComplaint);
+    setV('diagnosis', d.diagnosis);
+    setV('treatmentPerformed', d.treatmentPerformed);
+    setV('beforeNotes', d.beforeNotes);
+    setV('afterNotes', d.afterNotes);
+    setV('recoveryInstructions', d.recoveryInstructions);
+    setV('nextAppointment', d.nextAppointment);
+    setV('followUpNotes', d.followUpNotes);
+    setV('specialInstructions', d.specialInstructions);
+    // Reload medicines
+    document.getElementById('medicineList').innerHTML = '';
+    medCount = 0;
+    if (d.medicines && d.medicines.length) {
+      d.medicines.forEach(med => {
+        addMedicine();
+        const id = medCount;
+        setV('medName-' + id, med.name);
+        setV('medDose-' + id, med.dose);
+        setV('medFreq-' + id, med.freq);
+        setV('medDur-' + id, med.dur);
+        setV('medInst-' + id, med.inst);
+      });
+    } else { addMedicine(); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('Record loaded for editing.', '');
+  }
+
+  function setV(id, val) { const el = document.getElementById(id); if (el) el.value = val || ''; }
+
+  // ── DELETE ──
+  function deleteRecord(idx) {
+    if (!confirm('Delete this record?')) return;
+    records.splice(idx, 1);
+    localStorage.setItem('kdh_records', JSON.stringify(records));
+    renderRecords();
+    showToast('Record deleted.', '');
+  }
+
+  // ── RENDER TABLE ──
+  function renderRecords() {
+    const tbody = document.getElementById('recordsBody');
+    if (!records.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No records saved yet. Fill the form and click "Save Record".</td></tr>';
+      return;
+    }
+    tbody.innerHTML = records.map((r, i) => `
+      <tr>
+        <td><span class="badge badge-blue">${r.rxNo}</span></td>
+        <td><code style="font-size:0.78rem;color:var(--blue-mid)">${r.patientId}</code></td>
+        <td><strong>${r.patientName}</strong></td>
+        <td>${r.doctorName}</td>
+        <td style="white-space:nowrap;font-size:0.78rem">${r.date}</td>
+        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.diagnosis}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:0.75rem" onclick="printRecord(${i})">Print</button>
+          <button class="btn btn-warning" style="padding:5px 10px;font-size:0.75rem;margin-left:4px" onclick="editRecord(${i})">Edit</button>
+          <button class="btn" style="padding:5px 10px;font-size:0.75rem;margin-left:4px;background:var(--red);color:#fff" onclick="deleteRecord(${i})">Del</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ── GENERATE PRESCRIPTION ──
+  function generatePrescription() {
+    const data = getFormData();
+    const err = validate(data);
+    if (err) { showToast(err, 'error'); return; }
+    openPrintPreview(data);
+  }
+
+  function printRecord(idx) {
+    openPrintPreview(records[idx]);
+  }
+
+  function openPrintPreview(d) {
+    const medsRows = d.medicines && d.medicines.length
+      ? d.medicines.map((m, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${m.name}</strong></td>
+          <td>${m.dose}</td>
+          <td>${m.freq}</td>
+          <td>${m.dur}</td>
+          <td>${m.inst}</td>
+        </tr>`).join('')
+      : '<tr><td colspan="6" style="color:#999;text-align:center">No medicines prescribed</td></tr>';
+
+    document.getElementById('rx-preview').innerHTML = `
+      <div class="rx-header">
+        <div class="rx-logo">
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 4C18 4 15 7 15 11c0 2.5 1.2 4.7 3 6.1V34a4 4 0 0 0 8 0V17.1C27.8 15.7 29 13.5 29 11c0-4-3-7-7-7z" fill="rgba(255,255,255,0.9)"/>
+          </svg>
+        </div>
+        <div class="rx-hospital-info">
+          <h1>Kathmandu Dental Hospital</h1>
+          <p>Baneshwor, Kathmandu, Nepal &nbsp;|&nbsp; Tel: 01-4512345, 4567890</p>
+          <p>info@kathmandudentalhosp.com.np &nbsp;|&nbsp; www.kathmandudentalhosp.com.np</p>
+        </div>
+      </div>
+
+      <div class="rx-meta">
+        <span><strong>Rx No:</strong> ${d.rxNo}</span>
+        <span><strong>Date:</strong> ${d.date}</span>
+        <span><strong>Patient ID:</strong> ${d.patientId}</span>
+        ${d.nextAppointment ? `<span><strong>Next Appt:</strong> ${d.nextAppointment}</span>` : ''}
+      </div>
+
+      <div class="rx-section">
+        <div class="rx-section-title">Patient Information</div>
+        <div class="rx-patient-grid">
+          <div class="rx-patient-item"><span class="lbl">Name</span><span class="val">${d.patientName || '—'}</span></div>
+          <div class="rx-patient-item"><span class="lbl">Age / Gender</span><span class="val">${d.age || '—'} yrs / ${d.gender || '—'}</span></div>
+          <div class="rx-patient-item"><span class="lbl">Phone</span><span class="val">${d.phone || '—'}</span></div>
+          <div class="rx-patient-item"><span class="lbl">Address</span><span class="val">${d.address || '—'}</span></div>
+          ${d.allergies ? `<div class="rx-patient-item"><span class="lbl">Allergies</span><span class="val" style="color:var(--red)">${d.allergies}</span></div>` : ''}
+          ${d.medHistory ? `<div class="rx-patient-item"><span class="lbl">Medical History</span><span class="val">${d.medHistory}</span></div>` : ''}
+        </div>
+      </div>
+
+      <div class="rx-section">
+        <div class="rx-section-title">Attending Doctor</div>
+        <div class="rx-patient-grid">
+          <div class="rx-patient-item"><span class="lbl">Doctor</span><span class="val">${d.doctorName || '—'}</span></div>
+          <div class="rx-patient-item"><span class="lbl">Department</span><span class="val">${d.doctorDept || '—'}</span></div>
+          <div class="rx-patient-item"><span class="lbl">Reg. No.</span><span class="val">${d.doctorReg || '—'}</span></div>
+        </div>
+      </div>
+
+      <div class="rx-section">
+        <div class="rx-section-title">Clinical Details</div>
+        <div style="font-size:0.80rem;display:grid;gap:5px">
+          <div><strong>Chief Complaint:</strong> ${d.chiefComplaint || '—'}</div>
+          <div><strong>Diagnosis:</strong> ${d.diagnosis || '—'}</div>
+          ${d.treatmentPerformed ? `<div><strong>Treatment Performed:</strong> ${d.treatmentPerformed}</div>` : ''}
+          ${d.afterNotes ? `<div><strong>Post-treatment Notes:</strong> ${d.afterNotes}</div>` : ''}
+          ${d.recoveryInstructions ? `<div><strong>Recovery Instructions:</strong> ${d.recoveryInstructions}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="rx-section">
+        <div class="rx-symbol">℞</div>
+        <div class="rx-section-title">Prescription</div>
+        <table class="rx-meds-table">
+          <thead>
+            <tr><th>#</th><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr>
+          </thead>
+          <tbody>${medsRows}</tbody>
+        </table>
+      </div>
+
+      ${(d.followUpNotes || d.specialInstructions) ? `
+      <div class="rx-section">
+        <div class="rx-section-title">Follow-up &amp; Special Instructions</div>
+        <div style="font-size:0.80rem;display:grid;gap:5px">
+          ${d.followUpNotes ? `<div><strong>Follow-up Notes:</strong> ${d.followUpNotes}</div>` : ''}
+          ${d.specialInstructions ? `<div><strong>Special Instructions:</strong> ${d.specialInstructions}</div>` : ''}
+        </div>
+      </div>` : ''}
+
+      <div class="rx-sig-area">
+        <div class="rx-sig-box">
+          <div class="rx-sig-line"></div>
+          <div class="rx-sig-label">${d.doctorName || 'Doctor'} &nbsp;|&nbsp; ${d.doctorDept || 'Dept'}</div>
+          <div class="rx-sig-label" style="margin-top:2px">${d.doctorReg ? 'Reg. No: ' + d.doctorReg : ''}</div>
+        </div>
+      </div>
+
+      <div class="rx-footer-note">
+        This prescription is valid for 30 days from the date of issue. Keep out of reach of children.
+        Generated by Kathmandu Dental Hospital Prescription System.
+      </div>
+    `;
+
+    document.getElementById('printOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePrint() {
+    document.getElementById('printOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ── RESET ──
+  function resetForm() {
+    if (!confirm('Clear all form data?')) return;
+    ['patientName','patientAge','patientGender','patientPhone','patientAddress','medHistory','allergies',
+     'doctorName','doctorDept','doctorReg','chiefComplaint','diagnosis','treatmentPerformed','beforeNotes',
+     'afterNotes','recoveryInstructions','nextAppointment','followUpNotes','specialInstructions'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('medicineList').innerHTML = '';
+    medCount = 0;
+    addMedicine();
+    document.getElementById('patientId').value = generatePatientId();
+    editingIndex = null;
+    showToast('Form cleared.', '');
+  }
+
+  // ── TOAST ──
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (type ? ' ' + type : '');
+    setTimeout(() => t.classList.add('show'), 10);
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  // Close print overlay on backdrop click
+  document.getElementById('printOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closePrint();
+  });
+
+  init();
+</script>
+</body>
+</html>
